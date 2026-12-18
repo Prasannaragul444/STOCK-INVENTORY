@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Inventory Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f4f6fb;color:#202b3c}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#172b4d;color:white;padding:25px 16px;flex-shrink:0}
+.logo{font-size:20px;font-weight:bold;padding:8px 10px 35px}
+.logo span{color:#55c5b5}
+.nav-title{font-size:11px;color:#9baac0;margin:15px 10px}
+.nav button{width:100%;padding:13px 12px;border:0;background:none;color:#cbd5e1;text-align:left;border-radius:8px;margin-bottom:5px;cursor:pointer;font-size:14px}
+.nav button:hover,.nav button.active{background:#29466f;color:white}
+.main{flex:1;min-width:0;padding:25px 30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:10px}
+.topbar h2{font-size:23px}
+.profile{background:white;padding:10px 16px;border-radius:9px;font-size:13px}
+.page{display:none}.page.active{display:block}
+.subtitle{color:#8290a3;font-size:13px;margin-top:7px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin:25px 0}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px #172b4d08}
+.card p{font-size:13px;color:#8290a3}
+.card h2{font-size:25px;margin-top:12px}
+.card small{color:#17a78b}
+.section{background:white;padding:22px;border-radius:12px;margin-bottom:20px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.section h3{font-size:17px}
+button.primary{background:#2563eb;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer}
+button.primary:hover{background:#174fc0}
+input,select{padding:10px;border:1px solid #dce2ec;border-radius:7px;outline:none;max-width:100%}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid #edf0f5;font-size:13px}
+th{color:#8490a2;font-weight:600}
+.status{padding:5px 9px;border-radius:20px;font-size:11px}
+.good{background:#dff8ed;color:#13865e}
+.low{background:#fff0d8;color:#b76b08}
+.danger{background:#ffe4e4;color:#d43b3b}
+.table-wrap{overflow-x:auto}
+.actions button{border:0;background:#edf3ff;color:#2563eb;padding:7px;border-radius:5px;cursor:pointer;margin-right:4px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:15px}
+.form-grid input,.form-grid select{width:100%}
+.alert{background:#fff7e8;color:#a76500;padding:14px;border-radius:8px;margin-bottom:15px;font-size:13px}
+.bar{height:9px;background:#edf0f5;border-radius:10px;margin-top:10px}
+.bar span{display:block;height:100%;background:#2b70e9;border-radius:10px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.sidebar{width:65px;padding:15px 5px}.logo{font-size:12px;padding:10px 2px}.nav-title{display:none}.nav button{font-size:0;text-align:center;padding:14px 2px}.nav button::first-letter{font-size:16px}.main{padding:18px 12px}.cards{grid-template-columns:repeat(2,1fr)}.card{padding:13px}.card h2{font-size:19px}.topbar h2{font-size:17px}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="logo">SMART<span>STOCK</span></div>
+<div class="nav-title">MAIN MENU</div>
+<div class="nav">
+<button class="active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+<button onclick="showPage('products',this)">▣ Products</button>
+<button onclick="showPage('stock',this)">⇅ Stock Management</button>
+<button onclick="showPage('sales',this)">₹ Sales</button>
+<button onclick="showPage('suppliers',this)">♙ Suppliers</button>
+<button onclick="showPage('reports',this)">▥ Reports</button>
+</div>
+<div class="nav-title">SYSTEM</div>
+<div class="nav">
+<button onclick="alert('Settings module coming soon')">⚙ Settings</button>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<h2 id="pageTitle">Dashboard Overview</h2>
+<div class="profile">👤 Admin</div>
+</header>
+
+<section id="dashboard" class="page active">
+<h3>Welcome back, Admin!</h3>
+<p class="subtitle">Here's what's happening with your inventory today.</p>
+<div class="cards">
+<div class="card"><p>Total Products</p><h2 id="totalProducts">5</h2><small>Inventory items</small></div>
+<div class="card"><p>Total Stock Units</p><h2 id="totalStock">54</h2><small>Available units</small></div>
+<div class="card"><p>Low Stock Items</p><h2 id="lowStock">2</h2><small>Need attention</small></div>
+<div class="card"><p>Inventory Value</p><h2 id="totalValue">₹0</h2><small>Current stock value</small></div>
+</div>
+<div class="section">
+<div class="section-head"><h3>Recent Products</h3><button class="primary" onclick="showPage('products',document.querySelectorAll('.nav button')[1])">View All</button></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Product</th><th>Category</th><th>Quantity</th><th>Status</th></tr></thead>
+<tbody id="dashboardTable"></tbody>
+</table></div>
+</div>
+<div class="section">
+<h3>Low Stock Alerts</h3>
+<div id="alerts" style="margin-top:15px"></div>
+</div>
+</section>
+
+<section id="products" class="page">
+<h3>Product Management</h3>
+<p class="subtitle">Add, search and manage your products.</p>
+<div class="section" style="margin-top:22px">
+<div class="section-head">
+<h3>Product List</h3>
+<button class="primary" onclick="toggleForm()">+ Add Product</button>
+</div>
+<div id="addForm" style="display:none;margin-bottom:20px">
+<h3>Add New Product</h3>
+<div class="form-grid">
+<input id="pname" placeholder="Product Name">
+<input id="pcategory" placeholder="Category">
+<input id="pqty" type="number" min="0" placeholder="Quantity">
+<input id="pprice" type="number" min="0" placeholder="Price">
+</div>
+<button class="primary" style="margin-top:15px" onclick="addProduct()">Save Product</button>
+</div>
+<input id="search" placeholder="Search products..." oninput="render()" style="width:100%;margin-bottom:18px">
+<div class="table-wrap"><table>
+<thead><tr><th>Product</th><th>Category</th><th>Quantity</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="productTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="stock" class="page">
+<h3>Stock Management</h3>
+<p class="subtitle">Monitor and update available stock.</p>
+<div class="section" style="margin-top:22px">
+<h3>Update Stock</h3>
+<div class="form-grid">
+<select id="stockProduct"></select>
+<select id="stockAction"><option value="in">Stock In</option><option value="out">Stock Out</option></select>
+<input id="stockQty" type="number" min="1" placeholder="Enter quantity">
+</div>
+<button class="primary" style="margin-top:15px" onclick="updateStock()">Update Inventory</button>
+</div>
+<div class="section">
+<h3>Current Stock Levels</h3>
+<div id="stockLevels" style="margin-top:18px"></div>
+</div>
+</section>
+
+<section id="sales" class="page">
+<h3>Sales Management</h3>
+<p class="subtitle">Record sales and automatically reduce stock.</p>
+<div class="section" style="margin-top:22px">
+<h3>Record New Sale</h3>
+<div class="form-grid">
+<select id="saleProduct"></select>
+<input type="number" id="saleQty" min="1" placeholder="Quantity sold">
+</div>
+<button class="primary" style="margin-top:15px" onclick="recordSale()">Complete Sale</button>
+</div>
+<div class="section">
+<h3>Sales History</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Product</th><th>Quantity</th><th>Total Amount</th></tr></thead>
+<tbody id="salesTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="suppliers" class="page">
+<h3>Supplier Management</h3>
+<p class="subtitle">Manage your product suppliers.</p>
+<div class="section" style="margin-top:22px">
+<div class="section-head"><h3>Supplier List</h3><button class="primary" onclick="addSupplier()">+ Add Supplier</button></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Supplier Name</th><th>Contact</th><th>Category</th></tr></thead>
+<tbody id="supplierTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="reports" class="page">
+<h3>Inventory Reports</h3>
+<p class="subtitle">Inventory summary and stock analysis.</p>
+<div class="section" style="margin-top:22px">
+<h3>Stock Distribution</h3>
+<div id="reportBars" style="margin-top:20px"></div>
+</div>
+<div class="section">
+<h3>Inventory Summary</h3>
+<div id="summary"></div>
+<button class="primary" style="margin-top:15px" onclick="window.print()">Print Report</button>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+let products=JSON.parse(localStorage.getItem('smartProducts'))||[
+{name:'Laptop',category:'Electronics',qty:25,price:45000},
+{name:'Wireless Mouse',category:'Accessories',qty:8,price:650},
+{name:'Keyboard',category:'Accessories',qty:4,price:1200},
+{name:'Monitor',category:'Electronics',qty:15,price:8500},
+{name:'USB Cable',category:'Accessories',qty:2,price:250}
+];
+let sales=JSON.parse(localStorage.getItem('smartSales'))||[];
+let suppliers=JSON.parse(localStorage.getItem('smartSuppliers'))||[
+{name:'ABC Traders',contact:'9876543210',category:'Electronics'},
+{name:'XYZ Supplies',contact:'9876501234',category:'Accessories'}
+];
+function save(){
+localStorage.setItem('smartProducts',JSON.stringify(products));
+localStorage.setItem('smartSales',JSON.stringify(sales));
+localStorage.setItem('smartSuppliers',JSON.stringify(suppliers));
+}
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+document.getElementById('pageTitle').innerText={
+dashboard:'Dashboard Overview',products:'Product Management',
+stock:'Stock Management',sales:'Sales Management',
+suppliers:'Supplier Management',reports:'Inventory Reports'
+}[id];
+render();
+}
+function status(q){
+return q<=0?'<span class="status danger">Out of Stock</span>':
+q<=5?'<span class="status low">Low Stock</span>':
+'<span class="status good">In Stock</span>';
+}
+function render(){
+let total=products.reduce((s,p)=>s+p.qty,0);
+let low=products.filter(p=>p.qty<=5).length;
+let value=products.reduce((s,p)=>s+p.qty*p.price,0);
+document.getElementById('totalProducts').innerText=products.length;
+document.getElementById('totalStock').innerText=total;
+document.getElementById('lowStock').innerText=low;
+document.getElementById('totalValue').innerText='₹'+value.toLocaleString('en-IN');
+document.getElementById('dashboardTable').innerHTML=products.slice(0,5).map(p=>
+`<tr><td>${p.name}</td><td>${p.category}</td><td>${p.qty}</td><td>${status(p.qty)}</td></tr>`).join('');
+document.getElementById('alerts').innerHTML=products.filter(p=>p.qty<=5).map(p=>
+`<div class="alert">⚠ ${p.name}: Only ${p.qty} units remaining.</div>`).join('')||'All products have sufficient stock.';
+let search=document.getElementById('search').value.toLowerCase();
+document.getElementById('productTable').innerHTML=products.map((p,i)=>({p,i})).filter(x=>x.p.name.toLowerCase().includes(search)).map(({p,i})=>
+`<tr><td>${p.name}</td><td>${p.category}</td><td>${p.qty}</td><td>₹${p.price.toLocaleString('en-IN')}</td><td>${status(p.qty)}</td><td class="actions"><button onclick="changeQty(${i},1)">+</button><button onclick="changeQty(${i},-1)">-</button><button onclick="deleteProduct(${i})">Delete</button></td></tr>`).join('');
+let options=products.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+document.getElementById('stockProduct').innerHTML=options;
+document.getElementById('saleProduct').innerHTML=options;
+document.getElementById('stockLevels').innerHTML=products.map(p=>
+`<div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${p.name}</b><span>${p.qty} units</span></div><div class="bar"><span style="width:${Math.min(p.qty/50*100,100)}%"></span></div></div>`).join('');
+document.getElementById('salesTable').innerHTML=sales.map(s=>
+`<tr><td>${s.name}</td><td>${s.qty}</td><td>₹${s.amount.toLocaleString('en-IN')}</td></tr>`).join('')||'<tr><td colspan="3">No sales recorded yet.</td></tr>';
+document.getElementById('supplierTable').innerHTML=suppliers.map(s=>
+`<tr><td>${s.name}</td><td>${s.contact}</td><td>${s.category}</td></tr>`).join('');
+document.getElementById('reportBars').innerHTML=products.map(p=>
+`<div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${p.name}</b><span>${p.qty} units</span></div><div class="bar"><span style="width:${Math.min(p.qty/50*100,100)}%"></span></div></div>`).join('');
+document.getElementById('summary').innerHTML=`<p style="margin:12px 0">Total Products: <b>${products.length}</b></p><p style="margin:12px 0">Total Units: <b>${total}</b></p><p style="margin:12px 0">Low Stock Products: <b>${low}</b></p><p style="margin:12px 0">Total Inventory Value: <b>₹${value.toLocaleString('en-IN')}</b></p>`;
+}
+function toggleForm(){
+let f=document.getElementById('addForm');
+f.style.display=f.style.display==='none'?'block':'none';
+}
+function addProduct(){
+let name=document.getElementById('pname').value.trim();
+let category=document.getElementById('pcategory').value.trim();
+let qty=Number(document.getElementById('pqty').value);
+let price=Number(document.getElementById('pprice').value);
+if(!name||!category||document.getElementById('pqty').value===''||document.getElementById('pprice').value===''||qty<0||price<0)return alert('Enter valid product details.');
+products.push({name,category,qty,price});
+save();render();toggleForm();
+['pname','pcategory','pqty','pprice'].forEach(id=>document.getElementById(id).value='');
+alert('Product added successfully!');
+}
+function changeQty(i,n){
+if(products[i].qty+n<0)return alert('Insufficient stock!');
+products[i].qty+=n;save();render();
+}
+function deleteProduct(i){
+if(confirm('Delete this product?')){products.splice(i,1);save();render();}
+}
+function updateStock(){
+let i=Number(document.getElementById('stockProduct').value);
+let q=Number(document.getElementById('stockQty').value);
+if(!Number.isInteger(q)||q<=0)return alert('Enter a valid quantity.');
+if(document.getElementById('stockAction').value==='out'&&products[i].qty<q)return alert('Not enough stock!');
+products[i].qty+=document.getElementById('stockAction').value==='in'?q:-q;
+save();render();document.getElementById('stockQty').value='';
+alert('Stock updated successfully!');
+}
+function recordSale(){
+let i=Number(document.getElementById('saleProduct').value);
+let q=Number(document.getElementById('saleQty').value);
+if(!Number.isInteger(q)||q<=0)return alert('Enter valid quantity.');
+if(!products[i]||products[i].qty<q)return alert('Insufficient stock!');
+products[i].qty-=q;
+sales.unshift({name:products[i].name,qty:q,amount:q*products[i].price});
+save();render();document.getElementById('saleQty').value='';
+alert('Sale recorded successfully!');
+}
+function addSupplier(){
+let name=prompt('Enter supplier name:');
+if(!name||!name.trim())return;
+let contact=prompt('Enter contact number:')||'Not provided';
+let category=prompt('Enter supplied category:')||'General';
+suppliers.push({name:name.trim(),contact,category});
+save();render();
+}
+render();
+</script>
+</body>
+</html>
